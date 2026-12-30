@@ -1,0 +1,8 @@
+{
+  "name": "Sustina by Crossfield Society",
+  "description": "Operations intelligence and resource-loss management platform for food production facilities, institutional kitchens, and catering operations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

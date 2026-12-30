@@ -1,0 +1,279 @@
+@import "tailwindcss";
+
+/* Canlı Zümrüt keeps brand, status and category colors independent. */
+:root {
+  --brand: #007A63;
+  --brand-hover: #00614F;
+  --brand-selected: #DDF8EF;
+  --brand-ink: #005A48;
+  --app-canvas: #F3F7F9;
+  --app-surface: #FFFFFF;
+  --app-ink: #142733;
+  --app-focus: var(--brand-hover);
+  --status-success: #047857;
+  --status-warning: #A16207;
+  --status-danger: #B42318;
+  --chart-background: var(--app-surface);
+  --chart-foreground: var(--app-ink);
+  --chart-label: #475569;
+  --chart-grid: #E2E8F0;
+  --chart-axis: #718494;
+  --chart-1: #007A63;
+  --chart-2: #2563EB;
+  --chart-3: #7C3AED;
+  --chart-4: #B45309;
+  --chart-5: #BE185D;
+  --chart-line-primary: var(--chart-1);
+  --chart-line-secondary: #64748B;
+  --chart-cumulative: #334155;
+  --chart-positive: var(--status-success);
+  --chart-negative: var(--status-danger);
+  --chart-warning: var(--status-warning);
+  --chart-heat-low: #F0F7F4;
+  --chart-heat-normal: #DDF2EB;
+  --chart-heat-high: #F8E1AC;
+  --chart-foreground-muted: oklch(0.55 0.014 260);
+  --chart-crosshair: var(--chart-axis);
+  --chart-brush-border: var(--chart-grid);
+  --chart-tooltip-background: var(--chart-background);
+  --chart-tooltip-foreground: var(--chart-foreground);
+  --chart-tooltip-muted: var(--chart-label);
+  --chart-marker-background: oklch(0.97 0.005 260);
+  --chart-marker-border: oklch(0.85 0.01 260);
+  --chart-marker-foreground: oklch(0.3 0.01 260);
+  --chart-scale-mix: oklch(1 0 0);
+  --chart-scale-01: oklch(0.922 0 0);
+  --chart-scale-02: color-mix(in oklab, var(--chart-1) 35%, var(--chart-scale-mix));
+  --chart-scale-03: color-mix(in oklab, var(--chart-1) 55%, var(--chart-scale-mix));
+  --chart-scale-04: color-mix(in oklab, var(--chart-1) 78%, var(--chart-scale-mix));
+  --chart-scale-05: var(--chart-1);
+  --chart-scale-pattern-color: oklch(1 0 0);
+  --chart-indicator-color: oklch(0.21 0.006 285);
+  --chart-indicator-secondary-color: oklch(0.913 0 0);
+  --chart-marker-badge-background: oklch(0 0 0);
+  --chart-marker-badge-foreground: oklch(0.84 0 0);
+  --chart-segment-background: oklch(0.756 0 0 / 0.06);
+  --chart-segment-line: oklch(0.5 0 0 / 0.25);
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-selected: var(--brand-selected);
+  --color-brand-ink: var(--brand-ink);
+  --color-app-canvas: var(--app-canvas);
+  --color-app-surface: var(--app-surface);
+  --color-app-ink: var(--app-ink);
+  --color-app-focus: var(--app-focus);
+  --color-status-success: var(--status-success);
+  --color-status-warning: var(--status-warning);
+  --color-status-danger: var(--status-danger);
+  --color-chart-background: var(--chart-background);
+  --color-chart-foreground: var(--chart-foreground);
+  --color-chart-label: var(--chart-label);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-line-primary: var(--chart-line-primary);
+  --color-chart-line-secondary: var(--chart-line-secondary);
+  --color-chart-cumulative: var(--chart-cumulative);
+  --color-chart-negative: var(--chart-negative);
+  --color-chart-warning: var(--chart-warning);
+  --color-chart-heat-low: var(--chart-heat-low);
+  --color-chart-heat-normal: var(--chart-heat-normal);
+  --color-chart-heat-high: var(--chart-heat-high);
+  --color-chart-brush-border: var(--chart-brush-border);
+  --color-chart-tooltip-background: var(--chart-tooltip-background);
+  --color-chart-tooltip-foreground: var(--chart-tooltip-foreground);
+  --color-chart-tooltip-muted: var(--chart-tooltip-muted);
+  --color-chart-scale-02: var(--chart-scale-02);
+  --color-chart-scale-03: var(--chart-scale-03);
+  --color-chart-scale-04: var(--chart-scale-04);
+  --color-chart-scale-05: var(--chart-scale-05);
+  --color-chart-segment-line: var(--chart-segment-line);
+  --color-chart-segment-background: var(--chart-segment-background);
+  --color-chart-marker-badge-foreground: var(--chart-marker-badge-foreground);
+  --color-chart-marker-badge-background: var(--chart-marker-badge-background);
+  --color-chart-indicator-secondary-color: var(--chart-indicator-secondary-color);
+  --color-chart-indicator-color: var(--chart-indicator-color);
+  --color-chart-scale-pattern-color: var(--chart-scale-pattern-color);
+  --color-chart-scale-01: var(--chart-scale-01);
+  --color-chart-scale-mix: var(--chart-scale-mix);
+  --color-chart-marker-foreground: var(--chart-marker-foreground);
+  --color-chart-marker-border: var(--chart-marker-border);
+  --color-chart-marker-background: var(--chart-marker-background);
+  --color-chart-crosshair: var(--chart-crosshair);
+  --color-chart-foreground-muted: var(--chart-foreground-muted);
+  --color-chart-positive: var(--chart-positive);
+}
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--app-canvas);
+    color: var(--app-ink);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.sustina-shell {
+  --sustina-ease: cubic-bezier(.22, 1, .36, 1);
+  background: radial-gradient(ellipse at 85% 0%, color-mix(in srgb, var(--brand-selected), transparent 55%) 0%, transparent 44rem) var(--app-canvas);
+}
+
+.sustina-header {
+  background: color-mix(in srgb, var(--app-surface) 94%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.sustina-sidebar {
+  box-shadow: 5px 0 24px rgb(15 23 42 / 3%);
+}
+
+.sustina-nav-selection {
+  border: 1px solid color-mix(in srgb, var(--brand) 21%, var(--brand-selected));
+  background: var(--brand-selected);
+  box-shadow: inset 3px 0 var(--brand);
+}
+
+.sustina-route h1 {
+  letter-spacing: -0.04em;
+}
+
+.sustina-panel,
+[data-reveal="metrics"] > article {
+  box-shadow: 0 1px 2px rgb(15 23 42 / 4%), 0 8px 24px rgb(15 23 42 / 3%);
+}
+
+.sustina-opportunity {
+  background: radial-gradient(ellipse at 90% 0%, #23735c, transparent 65%), #104639;
+  box-shadow: 0 8px 22px rgb(16 70 57 / 15%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-reveal="chart"], [data-reveal="metrics"]):not([data-in-view]) [data-chart-line] {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  [data-reveal="chart"]:not([data-in-view]) :is([data-chart-bar], [data-chart-accent]) {
+    opacity: 0;
+  }
+
+  :is([data-reveal="chart"], [data-reveal="metrics"])[data-in-view] [data-chart-line] {
+    animation: sustina-draw-line 720ms var(--sustina-ease) both;
+  }
+
+  [data-reveal="metrics"][data-in-view] [data-chart-line] {
+    animation-delay: 120ms;
+    animation-duration: 560ms;
+  }
+
+  [data-reveal="chart"][data-in-view] [data-chart-bar] {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: sustina-grow-bar 470ms var(--sustina-ease) both;
+  }
+
+  [data-reveal="chart"][data-in-view] [data-chart-accent] {
+    animation: sustina-appear 360ms var(--sustina-ease) 190ms both;
+  }
+
+  [data-reveal="table"][data-in-view] tbody > tr,
+  [data-reveal="metrics"][data-in-view] > article {
+    animation: sustina-rise 420ms var(--sustina-ease) both;
+    animation-delay: var(--reveal-delay, 130ms);
+  }
+
+  :is([data-reveal="table"] tbody > tr, [data-reveal="metrics"] > article):nth-child(1) {
+    --reveal-delay: 0ms;
+  }
+
+  :is([data-reveal="table"] tbody > tr, [data-reveal="metrics"] > article):nth-child(2) {
+    --reveal-delay: 28ms;
+  }
+
+  :is([data-reveal="table"] tbody > tr, [data-reveal="metrics"] > article):nth-child(3) {
+    --reveal-delay: 56ms;
+  }
+
+  :is([data-reveal="table"] tbody > tr, [data-reveal="metrics"] > article):nth-child(4) {
+    --reveal-delay: 84ms;
+  }
+
+  :is([data-reveal="table"] tbody > tr, [data-reveal="metrics"] > article):nth-child(5) {
+    --reveal-delay: 112ms;
+  }
+
+  [data-reveal-panel]:not([hidden]) {
+    animation: sustina-rise 250ms var(--sustina-ease) both;
+  }
+
+  @keyframes sustina-draw-line {
+    from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  }
+
+  @keyframes sustina-grow-bar {
+    from { transform: scaleY(.06); opacity: 0; }
+    to { transform: scaleY(1); opacity: 1; }
+  }
+
+  @keyframes sustina-appear {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes sustina-rise {
+    from { opacity: .35; transform: translateY(5px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+/* App-wide scrollbar baseline, with WebKit fallbacks. */
+:root {
+  --scrollbar-thumb: #64748b;
+  --scrollbar-track: #f1f5f9;
+  --scrollbar-hover: #475569;
+  --scrollbar-active: #334155;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+:where(*) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@media (forced-colors: active) {
+  :root, :where(*) {
+    scrollbar-color: auto;
+    scrollbar-width: auto;
+  }
+}
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-hover);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: var(--scrollbar-active);
+}
