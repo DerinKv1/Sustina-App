@@ -8,3 +8,17 @@
 - Yapay zekâ ve diğer servis anahtarlarını sunucu tarafında tut. Anahtarları istemciye, günlüklere veya örnek verilere yazma.
 - Değişiklikleri `npm run typecheck`, `npm run test` ve gerekiyorsa `npm run build` (veya tek seferde `npm run check`) ile doğrula.
 - Tasarım ve UX referansları `docs/DESIGN.md` ve `docs/UX-CONTRACT.md` dosyalarındadır.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues (`DerinKv1/Sustina-App`) via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five canonical labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context layout (`GLOSSARY.md` + `docs/adr/`). See `docs/agents/domain.md`.
