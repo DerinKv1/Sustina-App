@@ -73,3 +73,15 @@ Sustina-App/
 - `@/app/AppContext` → `src/app/AppContext.tsx`
 - `@/features/reports/components/ReportTemplatesGrid` → `src/features/reports/components/ReportTemplatesGrid.tsx`
 - `@/shared/data/lossAnalytics` → `src/shared/data/lossAnalytics.ts`
+
+## Vercel'de Yayınlama
+
+Bu repo `vercel.json` ve `api/byproduct/company-suggestions.ts` ile doğrudan Vercel'e deploy edilmeye hazırdır:
+
+1. Vercel Dashboard'da **Add New → Project** seçip `DerinKv1/Sustina-App` reposunu bağlayın.
+2. Build ayarları `vercel.json` üzerinden otomatik algılanır (`install`: `npm ci`, `build`: `npm run build`, `output`: `dist`).
+3. İsteğe bağlı olarak **Environment Variables** bölümüne ekleyin:
+   - `GEMINI_API_KEY`: Yapay zekâ destekli şirket önerileri için (tanımlanmazsa uygulama otomatik olarak katalog tabanlı önerilere düşer).
+   - `GEMINI_MODEL`: Varsayılan `gemini-flash-latest`.
+4. **Deploy** butonuna tıklayın.
+

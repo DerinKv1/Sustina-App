@@ -4,7 +4,7 @@ import type { Plugin } from 'vite';
 import { DEMO_BY_PRODUCT_STREAMS } from '../src/features/by-product-market/data/byProductDemo.ts';
 import { catalogCandidates, COMPANY_LIMIT, validCompanyIds } from '../src/features/by-product-market/data/byProductCompanies.ts';
 
-export function companySuggestions(apiKey: string | undefined, model: string): Plugin {
+export function createCompanySuggestionsHandler(apiKey: string | undefined, model: string) {
   const ai = apiKey && apiKey !== 'MY_GEMINI_API_KEY' ? new GoogleGenAI({
     apiKey,
     httpOptions: { timeout: 10000 },
@@ -15,7 +15,7 @@ export function companySuggestions(apiKey: string | undefined, model: string): P
     response.end(JSON.stringify(payload));
   }
 
-  async function suggest(request: IncomingMessage, response: ServerResponse) {
+  return async function handleCompanySuggestions(request: IncomingMessage, response: ServerResponse) {
     if (request.method !== 'POST') return send(response, 405, { error: 'method' });
     const origin = request.headers.origin;
     if (origin && origin !== `http://${request.headers.host}` && origin !== `https://${request.headers.host}`) {
@@ -52,8 +52,11 @@ export function companySuggestions(apiKey: string | undefined, model: string): P
     } catch {
       return send(response, 200, fallback);
     }
-  }
+  };
+}
 
+export function companySuggestions(apiKey: string | undefined, model: string): Plugin {
+  const suggest = createCompanySuggestionsHandler(apiKey, model);
   const endpoint = '/api/byproduct/company-suggestions';
   return {
     name: 'sustina-company-suggestions',
