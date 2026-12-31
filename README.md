@@ -5,13 +5,11 @@
 ## Hızlı Başlangıç
 
 ```bash
-npm install --legacy-peer-deps
+npm install
 npm run dev
 ```
 
 Ortam değişkenleri için `.env.example` dosyasını `.env` olarak kopyalayıp gerekli anahtarları doldurun. `GEMINI_API_KEY` yalnızca sunucu tarafında (`server/companySuggestions.ts`) kullanılır.
-
-> Not: `npm install` sırasında `vite@^8.3.0` ile `esbuild@^0.25.0` arasındaki peer bağımlılık farkından dolayı `--legacy-peer-deps` kullanılır.
 
 ## Komutlar
 

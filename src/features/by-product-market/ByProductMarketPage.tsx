@@ -1,32 +1,19 @@
 import { useEffect, useState } from 'react';
 import type { ByProductTab } from '@/shared/types';
 import { ChevronDown, CircleHelp, Columns3, Info, MapPin, Sprout } from 'lucide-react';
-import { DEMO_BUYER_PROFILES, DEMO_BY_PRODUCT_STREAMS } from '@/features/by-product-market/data/byProductDemo';
-import { compareByProduct, formatWeeklyQuantity } from '@/features/by-product-market/data/byProductMatching';
+import { DEMO_BY_PRODUCT_STREAMS } from '@/features/by-product-market/data/byProductDemo';
+import { formatWeeklyQuantity } from '@/features/by-product-market/data/byProductMatching';
 import { addSuggestedCompanies, conversationId, isPilotStorageKey, readPilot, REPLY_LABELS, setCompanySelected } from '@/features/by-product-market/data/byProductPilot';
 import type { BuyerDemand } from '@/features/by-product-market/data/byProductPilot';
-import { catalogCandidates } from '@/features/by-product-market/data/byProductCompanies';
 import type { CompanyCandidate } from '@/features/by-product-market/data/byProductCompanies';
-import { getByProductProgress } from '@/features/by-product-market/data/byProductProgress';
 import type { ProgressTarget } from '@/features/by-product-market/data/byProductProgress';
+import { deriveMarketViewModel, EMPTY_PILOT, MARKET_MATERIALS, MARKET_SUMMARY_ITEMS, MARKET_TABS, progressTargetElementId } from '@/features/by-product-market/data/byProductState';
+import type { BuyerEvaluation, ComparisonMode } from '@/features/by-product-market/data/byProductState';
 import { useApp } from '@/app/AppContext';
 import { BuyerDemandPanel, ConversationForm, ListingDraftPanel, PilotTrackingPanel } from '@/features/by-product-market/components/ByProductPilotPanels';
 import { ByProductProgress } from '@/features/by-product-market/components/ByProductProgress';
 import { CompanyDirectory, CompanyFollowUp } from '@/features/by-product-market/components/ByProductCompanyPanels';
 import { BuyerComparison, BuyerConditions, profileLabel, StatusBadge, statusStyles } from '@/features/by-product-market/components/BuyerComparisonPanels';
-import type { BuyerEvaluation } from '@/features/by-product-market/components/BuyerComparisonPanels';
-
-const summaryItems = [
-  { status: 'met', label: 'Koşulları karşılayan' },
-  { status: 'missing', label: 'Bilgisi eksik' },
-  { status: 'unmet', label: 'Koşulu karşılamayan' },
-] as const;
-
-const materials = [...new Set(DEMO_BY_PRODUCT_STREAMS.map(({ material }) => material))];
-const emptyPilot: ReturnType<typeof readPilot> = {
-  demands: [], listings: [], conversations: [], observations: [], companySelections: [], companyContacts: [],
-};
-const marketTabs = [{ id: 'companies', label: 'Şirket adayları' }, { id: 'tracking', label: 'Süreç Takibi' }] as const;
 
 function loadPilot() {
   try {
@@ -46,43 +33,32 @@ export function ByProductMarketPage({ initialStreamId, initialTab }: { initialSt
   const [buyerDetailsOpen, setBuyerDetailsOpen] = useState(false);
   const [editingDemand, setEditingDemand] = useState<BuyerDemand>();
   const [companyForDemand, setCompanyForDemand] = useState<CompanyCandidate>();
-  const [comparisonMode, setComparisonMode] = useState<'off' | 'all' | 'demo'>('off');
-  const showComparison = comparisonMode !== 'off';
-  const pilot = storedPilot ?? emptyPilot;
-  const source = DEMO_BY_PRODUCT_STREAMS.find(({ id }) => id === streamId) ?? DEMO_BY_PRODUCT_STREAMS[0];
-  const draft = pilot.listings.find(({ sourceRecordId }) => sourceRecordId === source.sourceRecordId);
-  const stream = draft?.stream ?? source;
-  const categoryStreams = DEMO_BY_PRODUCT_STREAMS.filter(({ material }) => material === stream.material);
-  const demands = pilot.demands.filter(({ material }) => material === stream.material);
-  const candidates = catalogCandidates(stream.material, stream.facility.region);
-  const selectedCompanyIds = pilot.companySelections.find((selection) => selection.streamId === stream.id)?.companyIds ?? [];
-  const companyContacts = pilot.companyContacts.filter((contact) => contact.streamId === stream.id);
-  const trackedIds = [...new Set([...selectedCompanyIds, ...companyContacts.map(({ companyId }) => companyId)])];
-  const trackedCompanies = trackedIds.flatMap((id) => {
-    const candidate = candidates.find((company) => company.id === id);
-    return candidate ? [candidate] : [];
-  });
-  const selectedCompany = trackedCompanies.find(({ id }) => id === selectedCompanyId);
-  const selectedCompanyContact = companyContacts.find(({ companyId }) => companyId === selectedCompany?.id);
-  const companyDemand = selectedCompany ? demands.find(({ companyId }) => companyId === selectedCompany.id) : undefined;
-  const demoProfiles = DEMO_BUYER_PROFILES.filter(({ material }) => material === stream.material);
-  const demoMatches = demoProfiles.map((buyer) => compareByProduct(stream, buyer));
-  const matches: BuyerEvaluation[] = [
-    ...demands.map((demand) => ({ ...compareByProduct(stream, demand), demand })),
-    ...demoMatches,
-  ];
-  const conversations = pilot.conversations.filter((record) => record.streamId === stream.id);
-  const observations = pilot.observations.filter((record) => record.streamId === stream.id);
-  const selectedBuyer = matches.find(({ buyer }) => buyer.id === selectedBuyerId);
-  const selectedConversation = conversations.find(({ id }) => selectedBuyerId && id === conversationId(stream.id, selectedBuyerId));
-  const progress = getByProductProgress({
-    stream, draft, evaluation: selectedBuyer, conversation: selectedConversation,
-    company: selectedCompany && { contacted: Boolean(selectedCompanyContact) },
-  });
-  const nextAction = progress.action;
-  const visibleMatches = comparisonMode === 'demo' ? demoMatches : matches;
-  const counts = { met: 0, missing: 0, unmet: 0 };
-  for (const { status } of visibleMatches) counts[status] += 1;
+  const [comparisonMode, setComparisonMode] = useState<ComparisonMode>('off');
+  const pilot = storedPilot ?? EMPTY_PILOT;
+  const {
+    showComparison,
+    source,
+    draft,
+    stream,
+    categoryStreams,
+    demands,
+    candidates,
+    selectedCompanyIds,
+    trackedCompanies,
+    selectedCompany,
+    selectedCompanyContact,
+    companyDemand,
+    demoProfiles,
+    matches,
+    conversations,
+    observations,
+    selectedBuyer,
+    selectedConversation,
+    progress,
+    nextAction,
+    visibleMatches,
+    counts,
+  } = deriveMarketViewModel({ pilot, streamId, selectedCompanyId, selectedBuyerId, comparisonMode });
 
   useEffect(() => {
     const refresh = (event: StorageEvent) => {
@@ -153,24 +129,13 @@ export function ByProductMarketPage({ initialStreamId, initialTab }: { initialSt
   const goToProgressTarget = (target: ProgressTarget) => {
     if (target === 'companies') {
       setActiveTab('companies');
-      focusField('company-directory-heading');
+      focusField(progressTargetElementId(target, { selectedBuyerId, selectedConversationId: selectedConversation?.id }));
       return;
     }
     if (target === 'company-demand') {
       editCompanyDemand();
       return;
     }
-    const targets: Record<Exclude<ProgressTarget, 'companies' | 'company-demand'>, string> = {
-      stream: 'pilot-stream-select',
-      listing: 'pilot-listing-start',
-      'company-contact': 'pilot-company-contact-date',
-      'new-demand': 'pilot-buyer-name',
-      confirmation: 'pilot-confirmation-source',
-      moisture: 'pilot-measured-moisture',
-      conditions: `pilot-conditions-${selectedBuyerId}`,
-      conversation: `pilot-conversation-note-${selectedBuyerId}`,
-      reply: `pilot-reply-${selectedConversation?.id}`,
-    };
 
     if (target === 'confirmation' || target === 'new-demand') {
       setCompanyForDemand(target === 'new-demand' ? selectedCompany : undefined);
@@ -181,7 +146,7 @@ export function ByProductMarketPage({ initialStreamId, initialTab }: { initialSt
       setBuyerDetailsOpen(true);
     }
 
-    focusField(targets[target]);
+    focusField(progressTargetElementId(target, { selectedBuyerId, selectedConversationId: selectedConversation?.id }));
   };
 
   return (
@@ -202,7 +167,7 @@ export function ByProductMarketPage({ initialStreamId, initialTab }: { initialSt
         <div>
           <h2 id="market-categories-heading" className="text-sm font-bold text-slate-900">Yan ürün kategorisi</h2>
           <div role="group" aria-labelledby="market-categories-heading" className="mt-2 flex flex-wrap gap-2">
-            {materials.map((material) => (
+            {MARKET_MATERIALS.map((material) => (
               <button
                 key={material}
                 type="button"
@@ -232,7 +197,7 @@ export function ByProductMarketPage({ initialStreamId, initialTab }: { initialSt
       </section>
 
       <div role="tablist" aria-label="Pazar alanı" className="flex gap-4 border-b border-slate-200">
-        {marketTabs.map(({ id, label }) => (
+        {MARKET_TABS.map(({ id, label }) => (
           <button
             key={id}
             id={`market-tab-${id}`}
@@ -356,7 +321,7 @@ export function ByProductMarketPage({ initialStreamId, initialTab }: { initialSt
           <section aria-labelledby="by-product-buyers-heading" className="min-w-0 space-y-4">
             <BuyerDemandPanel
               demands={demands}
-              materials={materials}
+              materials={MARKET_MATERIALS}
               defaultMaterial={stream.material}
               editing={editingDemand}
               company={companyForDemand}
@@ -396,7 +361,7 @@ export function ByProductMarketPage({ initialStreamId, initialTab }: { initialSt
             </div>
             <div aria-live="polite" className="space-y-2">
               <dl className="grid grid-cols-3 divide-x divide-slate-200 rounded-xl border border-slate-200 bg-white">
-                {summaryItems.map(({ status, label }) => {
+                {MARKET_SUMMARY_ITEMS.map(({ status, label }) => {
                   const Icon = statusStyles[status].icon;
                   return (
                     <div key={status} className="flex min-w-0 flex-col gap-1 px-2.5 py-3 sm:px-4">

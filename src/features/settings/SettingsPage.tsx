@@ -6,11 +6,22 @@ import {
   logoutGoogle,
 } from '@/shared/services/googleAuth';
 import { User } from 'firebase/auth';
-import { Calendar } from 'lucide-react';
 import { DataSourcesCard } from '@/features/settings/components/DataSourcesCard';
+import { FacilitySettingsCard } from '@/features/settings/components/FacilitySettingsCard';
 import { GoogleWorkspaceCard } from '@/features/settings/components/GoogleWorkspaceCard';
 import { NotificationsSection } from '@/features/settings/components/NotificationsSection';
+import { PreferencesCard } from '@/features/settings/components/PreferencesCard';
+import { ProfileCard } from '@/features/settings/components/ProfileCard';
 import { SecurityCard, UsersCard } from '@/features/settings/components/UsersAndSecurityCards';
+
+const SETTINGS_TABS = [
+  'Genel',
+  'Tesis & Operasyon',
+  'Veri Kaynakları',
+  'Kullanıcılar',
+  'Rapor Ayarları',
+  'Güvenlik',
+];
 
 export const SettingsPage: React.FC = () => {
   const {
@@ -114,245 +125,60 @@ export const SettingsPage: React.FC = () => {
 
         {/* Tab Navigation matching spec: Genel, Tesis & Operasyon, Veri Kaynakları, Kullanıcılar, Rapor Ayarları, Güvenlik */}
         <div className="flex items-center gap-1 border-b border-slate-200 mt-5 overflow-x-auto">
-          {['Genel', 'Tesis & Operasyon', 'Veri Kaynakları', 'Kullanıcılar', 'Rapor Ayarları', 'Güvenlik'].map(
-            (tab) => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`px-4 py-2.5 text-xs font-semibold whitespace-nowrap transition-colors border-b-2 -mb-px ${
-                  activeTab === tab
-                    ? 'border-emerald-700 text-emerald-800 bg-emerald-50/40 rounded-t-lg'
-                    : 'border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300'
-                }`}
-              >
-                {tab}
-              </button>
-            )
-          )}
+          {SETTINGS_TABS.map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`px-4 py-2.5 text-xs font-semibold whitespace-nowrap transition-colors border-b-2 -mb-px ${
+                activeTab === tab
+                  ? 'border-emerald-700 text-emerald-800 bg-emerald-50/40 rounded-t-lg'
+                  : 'border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300'
+              }`}
+            >
+              {tab}
+            </button>
+          ))}
         </div>
       </section>
 
       {/* TOP ROW (3 Cards): Profil Bilgileri, Tercihler, Tesis Ayarları */}
       {(activeTab === 'Genel' || activeTab === 'Tesis & Operasyon') && (
         <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Card 1: Profil Bilgileri */}
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-2xs flex flex-col justify-between">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">Profil Bilgileri</h3>
-              <p className="text-xs text-slate-400 mt-0.5">Hesap ve iletişim bilgilerinizi yönetin.</p>
-
-              <form onSubmit={handleSaveProfile} className="mt-4 space-y-3 text-xs">
-                {/* Avatar Row */}
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 font-bold flex items-center justify-center text-sm shadow-2xs">
-                    DK
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => showToast('Fotoğraf yükleme terminali açıldı.')}
-                    className="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 transition"
-                  >
-                    Fotoğraf Değiştir
-                  </button>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">Ad Soyad</label>
-                  <input
-                    type="text"
-                    value={profileName}
-                    onChange={(e) => setProfileName(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">E-posta</label>
-                  <input
-                    type="email"
-                    value={profileEmail}
-                    onChange={(e) => setProfileEmail(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">Unvan</label>
-                  <select
-                    value={profileTitle}
-                    onChange={(e) => setProfileTitle(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer"
-                  >
-                    <option value="Proje Yöneticisi">Proje Yöneticisi</option>
-                    <option value="Tesis Sorumlusu">Tesis Sorumlusu</option>
-                    <option value="Operasyon Müdürü">Operasyon Müdürü</option>
-                    <option value="Kalite Şefi">Kalite Şefi</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">Telefon (Opsiyonel)</label>
-                  <input
-                    type="text"
-                    value={profilePhone}
-                    onChange={(e) => setProfilePhone(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-medium text-slate-800 focus:bg-white focus:outline-none"
-                  />
-                </div>
-
-                <div className="pt-2 flex justify-end">
-                  <button
-                    type="submit"
-                    className="px-4 py-2 bg-brand hover:bg-brand-hover text-white rounded-xl font-semibold text-xs shadow-2xs transition"
-                  >
-                    Değişiklikleri Kaydet
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-
-          {/* Card 2: Tercihler */}
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-2xs flex flex-col justify-between">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">Tercihler</h3>
-              <p className="text-xs text-slate-400 mt-0.5">Dil, tarih formatı ve birim tercihlerinizi ayarlayın.</p>
-
-              <div className="mt-4 space-y-3 text-xs">
-                <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">Dil</label>
-                  <select
-                    value={language}
-                    onChange={(e) => {
-                      setLanguage(e.target.value);
-                      showToast(`Dil güncellendi: ${e.target.value}`);
-                    }}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 font-semibold text-slate-800 focus:outline-none cursor-pointer"
-                  >
-                    <option value="Türkçe">Türkçe</option>
-                    <option value="English">English</option>
-                    <option value="Deutsch">Deutsch</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">Tarih Formatı</label>
-                  <select
-                    value={dateFormat}
-                    onChange={(e) => setDateFormat(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 font-medium text-slate-800 focus:outline-none cursor-pointer"
-                  >
-                    <option value="DD.MM.YYYY (31.12.2024)">DD.MM.YYYY (31.12.2024)</option>
-                    <option value="YYYY-MM-DD (2024-12-31)">YYYY-MM-DD (2024-12-31)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">Saat Formatı</label>
-                  <select
-                    value={timeFormat}
-                    onChange={(e) => setTimeFormat(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 font-medium text-slate-800 focus:outline-none cursor-pointer"
-                  >
-                    <option value="24 saat (14:00)">24 saat (14:00)</option>
-                    <option value="12 saat (02:00 PM)">12 saat (02:00 PM)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">Ağırlık Birimi</label>
-                  <select
-                    value={weightUnit}
-                    onChange={(e) => setWeightUnit(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 font-medium text-slate-800 focus:outline-none cursor-pointer"
-                  >
-                    <option value="Kilogram (kg)">Kilogram (kg)</option>
-                    <option value="Ton (t)">Ton (t)</option>
-                    <option value="Pounds (lbs)">Pounds (lbs)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">Para Birimi</label>
-                  <select
-                    value={currency}
-                    onChange={(e) => setCurrency(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 font-semibold text-slate-800 focus:outline-none cursor-pointer"
-                  >
-                    <option value="TRY (₺)">TRY (₺)</option>
-                    <option value="EUR (€)">EUR (€)</option>
-                    <option value="USD ($)">USD ($)</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 3: Tesis Ayarları */}
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-2xs flex flex-col justify-between">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">Tesis Ayarları</h3>
-              <p className="text-xs text-slate-400 mt-0.5">Varsayılan tesis ve operasyon parametrelerini belirleyin.</p>
-
-              <div className="mt-4 space-y-3 text-xs">
-                <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">Varsayılan Tesis</label>
-                  <select
-                    value={defaultFacility}
-                    onChange={(e) => {
-                      setDefaultFacility(e.target.value);
-                      showToast(`Varsayılan tesis: ${e.target.value}`);
-                    }}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 font-semibold text-slate-800 focus:outline-none cursor-pointer"
-                  >
-                    <option value="Merkez Üretim Mutfağı - Maslak">Merkez Üretim Mutfağı - Maslak</option>
-                    <option value="Üretim Testi">Üretim Testi</option>
-                    <option value="Anadolu Dağıtım Mutfağı - Kartal">Anadolu Dağıtım Mutfağı - Kartal</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">Zaman Dilimi</label>
-                  <select
-                    defaultValue="(GMT+3) İstanbul"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 font-medium text-slate-800 focus:outline-none"
-                  >
-                    <option>(GMT+3) İstanbul</option>
-                    <option>(GMT+2) Atina / Kahire</option>
-                    <option>(GMT+1) Berlin / Paris</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-medium text-slate-500 mb-1">Haftanın Başlangıcı</label>
-                  <select
-                    defaultValue="Pazartesi"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 font-medium text-slate-800 focus:outline-none"
-                  >
-                    <option>Pazartesi</option>
-                    <option>Pazar</option>
-                  </select>
-                </div>
-
-                {/* Operasyon Takvimi sub-box matching Image 19 */}
-                <div className="mt-4 p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <Calendar className="w-5 h-5 text-emerald-700 shrink-0" />
-                    <div>
-                      <div className="font-bold text-xs text-slate-800">Operasyon Takvimi</div>
-                      <div className="text-[10px] text-slate-400">Resmi tatil ve planlı duruş günlerini yönetin.</div>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => showToast('Operasyon takvim düzenleyicisi açıldı.')}
-                    className="px-3 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 shadow-2xs transition"
-                  >
-                    Takvimi Düzenle
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <ProfileCard
+            profileName={profileName}
+            profileEmail={profileEmail}
+            profileTitle={profileTitle}
+            profilePhone={profilePhone}
+            onChangeName={setProfileName}
+            onChangeEmail={setProfileEmail}
+            onChangeTitle={setProfileTitle}
+            onChangePhone={setProfilePhone}
+            onChangePhoto={() => showToast('Fotoğraf yükleme terminali açıldı.')}
+            onSubmit={handleSaveProfile}
+          />
+          <PreferencesCard
+            language={language}
+            dateFormat={dateFormat}
+            timeFormat={timeFormat}
+            weightUnit={weightUnit}
+            currency={currency}
+            onChangeLanguage={(value) => {
+              setLanguage(value);
+              showToast(`Dil güncellendi: ${value}`);
+            }}
+            onChangeDateFormat={setDateFormat}
+            onChangeTimeFormat={setTimeFormat}
+            onChangeWeightUnit={setWeightUnit}
+            onChangeCurrency={setCurrency}
+          />
+          <FacilitySettingsCard
+            defaultFacility={defaultFacility}
+            onChangeFacility={(value) => {
+              setDefaultFacility(value);
+              showToast(`Varsayılan tesis: ${value}`);
+            }}
+            onEditCalendar={() => showToast('Operasyon takvim düzenleyicisi açıldı.')}
+          />
         </section>
       )}
 
